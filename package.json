@@ -11,7 +11,7 @@
     "post-quantum.d.mts"
   ],
   "scripts": {
-    "build": "rm -fr dist && tsc --declaration",
+    "build": "rm -fr dist && tsc -p tsconfig.build.json --declaration",
     "test": "jest && node --test test/post-quantum.node.mjs && karma start --single-run",
     "release": "yarn build && yarn test && yarn publish"
   },
