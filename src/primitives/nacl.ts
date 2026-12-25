@@ -13,8 +13,16 @@ export type KeyPair = {
     secretKey: Buffer;
 }
 
+function inputBytes(data: Buffer): Uint8Array {
+    // Keep a copy for shared memory, including buffers from another realm.
+    if (Object.prototype.toString.call(data.buffer) === '[object SharedArrayBuffer]') {
+        return new Uint8Array(data);
+    }
+    return new Uint8Array(data.buffer, data.byteOffset, data.byteLength);
+}
+
 export function keyPairFromSecretKey(secretKey: Buffer): KeyPair {
-    let res = nacl.sign.keyPair.fromSecretKey(new Uint8Array(secretKey));
+    let res = nacl.sign.keyPair.fromSecretKey(inputBytes(secretKey));
 
     return {
         publicKey: Buffer.from(res.publicKey),
@@ -23,7 +31,7 @@ export function keyPairFromSecretKey(secretKey: Buffer): KeyPair {
 }
 
 export function keyPairFromSeed(secretKey: Buffer): KeyPair {
-    let res = nacl.sign.keyPair.fromSeed(new Uint8Array(secretKey));
+    let res = nacl.sign.keyPair.fromSeed(inputBytes(secretKey));
 
     return {
         publicKey: Buffer.from(res.publicKey),
@@ -32,11 +40,11 @@ export function keyPairFromSeed(secretKey: Buffer): KeyPair {
 }
 
 export function sign(data: Buffer, secretKey: Buffer) {
-    return Buffer.from(nacl.sign.detached(new Uint8Array(data), new Uint8Array(secretKey)));
+    return Buffer.from(nacl.sign.detached(inputBytes(data), inputBytes(secretKey)));
 }
 
 export function signVerify(data: Buffer, signature: Buffer, publicKey: Buffer) {
-    return nacl.sign.detached.verify(new Uint8Array(data), new Uint8Array(signature), new Uint8Array(publicKey));
+    return nacl.sign.detached.verify(inputBytes(data), inputBytes(signature), inputBytes(publicKey));
 }
 
 export function sealBox(data: Buffer, nonce: Buffer, key: Buffer) {
