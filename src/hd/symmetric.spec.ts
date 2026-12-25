@@ -6,6 +6,7 @@
  * LICENSE file in the root directory of this source tree.
  */
 
+import { hmac_sha512 } from "../primitives/hmac_sha512";
 import { deriveSymmetricHardenedKey, deriveSymmetricPath, getSymmetricMasterKeyFromSeed } from "./symmetric";
 
 const testVectors = [{
@@ -30,14 +31,27 @@ describe('symmetric', () => {
             let res = await getSymmetricMasterKeyFromSeed(Buffer.from(tv.seed, 'hex'));
             expect(res.key.toString('hex')).toEqual(tv.key);
         });
+        it('should encode a UTF-8 label with a zero prefix #' + tv.id, async () => {
+            const seed = Buffer.from(tv.seed, 'hex');
+            const root = await getSymmetricMasterKeyFromSeed(seed);
+            const data = Buffer.from([0x00, 0xd0, 0xaf, 0xf0, 0x9f, 0x9a, 0x80]);
+            const expected = (await hmac_sha512(root.chainCode, data)).slice(32);
+            const child = await deriveSymmetricHardenedKey(root, 'Я🚀');
+            expect(child.key).toEqual(expected);
+            expect(await deriveSymmetricPath(seed, ['Я🚀'])).toEqual(expected);
+        });
+        it('should distinguish an empty label from an empty path #' + tv.id, async () => {
+            const seed = Buffer.from(tv.seed, 'hex');
+            const root = await getSymmetricMasterKeyFromSeed(seed);
+            const expected = (await hmac_sha512(root.chainCode, Buffer.from([0]))).slice(32);
+            expect(await deriveSymmetricPath(seed, [])).toEqual(root.key);
+            expect(await deriveSymmetricPath(seed, [''])).toEqual(expected);
+        });
         for (let p of tv.paths) {
             it('should derive chain #' + tv.id + ' for path m/' + p.path.map((v) => `"${v}"`).join('/'), async () => {
                 let state = await getSymmetricMasterKeyFromSeed(Buffer.from(tv.seed, 'hex'));
-                let remainig = [...p.path];
-                while (remainig.length > 0) {
-                    let index = remainig[0];
-                    remainig = remainig.slice(1);
-                    state = await deriveSymmetricHardenedKey(state, index);
+                for (const label of p.path) {
+                    state = await deriveSymmetricHardenedKey(state, label);
                 }
                 expect(state.key.toString('hex')).toEqual(p.key);
             });

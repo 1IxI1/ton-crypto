@@ -108,12 +108,12 @@ describe('mnemonics', () => {
             // Check seed
             expect(await mnemonicValidate(tv.root)).toBe(true);
             let seed = await mnemonicToHDSeed(tv.root);
-            expect(seed.toString('base64')).toMatch(tv.seed);
+            expect(seed.toString('base64')).toBe(tv.seed);
         });
 
         for (let p of tv.paths) {
             it('should match test vector #' + tv.id + ' m/' + p.path.map((v) => v + '\'').join('/'), async () => {
-                let seed = await mnemonicToHDSeed(tv.root);
+                let seed = Buffer.from(tv.seed, 'base64');
                 let derived = await deriveMnemonicsPath(seed, p.path);
                 expect(await mnemonicValidate(derived)).toBe(true);
                 expect(derived).toEqual(p.mnemonics);

@@ -24,7 +24,8 @@ export async function getSymmetricMasterKeyFromSeed(seed: Buffer): Promise<HDKey
 export async function deriveSymmetricHardenedKey(parent: HDKeysState, offset: string): Promise<HDKeysState> {
 
     // Prepare data
-    const data = Buffer.concat([Buffer.alloc(1, 0), Buffer.from(offset)]);
+    const data = Buffer.alloc(1 + Buffer.byteLength(offset, 'utf8'));
+    data.write(offset, 1, 'utf8');
 
     // Derive key
     const I = await hmac_sha512(parent.chainCode, data);
@@ -38,10 +39,7 @@ export async function deriveSymmetricHardenedKey(parent: HDKeysState, offset: st
 
 export async function deriveSymmetricPath(seed: Buffer, path: string[]) {
     let state = await getSymmetricMasterKeyFromSeed(seed);
-    let remaining = [...path];
-    while (remaining.length > 0) {
-        let index = remaining[0];
-        remaining = remaining.slice(1);
+    for (const index of [...path]) {
         state = await deriveSymmetricHardenedKey(state, index);
     }
     return state.key;

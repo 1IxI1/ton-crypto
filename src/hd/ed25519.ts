@@ -28,9 +28,10 @@ export async function deriveED25519HardenedKey(parent: HDKeysState, index: numbe
     }
 
     // Key Derive Path: 0x00 + parent.key + index;
-    const indexBuffer = Buffer.alloc(4);
-    indexBuffer.writeUInt32BE(index + HARDENED_OFFSET, 0);
-    const data = Buffer.concat([Buffer.alloc(1, 0), parent.key, indexBuffer]);
+    const key = parent.key;
+    const data = Buffer.alloc(1 + key.length + 4);
+    data.set(key, 1);
+    data.writeUInt32BE(index + HARDENED_OFFSET, 1 + key.length);
 
     // Derive key
     const I = await hmac_sha512(parent.chainCode, data);
@@ -44,10 +45,7 @@ export async function deriveED25519HardenedKey(parent: HDKeysState, index: numbe
 
 export async function deriveEd25519Path(seed: Buffer, path: number[]) {
     let state = await getED25519MasterKeyFromSeed(seed);
-    let remaining = [...path];
-    while (remaining.length > 0) {
-        let index = remaining[0];
-        remaining = remaining.slice(1);
+    for (const index of [...path]) {
         state = await deriveED25519HardenedKey(state, index);
     }
     return state.key;
