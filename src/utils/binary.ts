@@ -7,17 +7,21 @@
  */
 
 export function lpad(str: string, padString: string, length: number): string {
+    if (padString === '') {
+        return str;
+    }
     while (str.length < length) {
         str = padString + str;
     }
     return str;
 }
 
+const byteBits = Array.from({ length: 256 }, (_, i) => lpad(i.toString(2), '0', 8));
+
 export function bytesToBits(bytes: Buffer) {
     let res = '';
     for (let i = 0; i < bytes.length; i++) {
-        let x = bytes.at(i)!;
-        res += lpad(x.toString(2), '0', 8);
+        res += byteBits[bytes[i]];
     }
     return res;
 }
@@ -26,10 +30,13 @@ export function bitsToBytes(src: string) {
     if (src.length % 8 !== 0) {
         throw Error('Uneven bits');
     }
-    let res: number[] = [];
-    while (src.length > 0) {
-        res.push(parseInt(src.slice(0, 8), 2));
-        src = src.slice(8);
+    if (/[^01]/.test(src)) {
+        throw Error('Invalid bits');
     }
-    return Buffer.from(res);
+    const res = Buffer.alloc(src.length / 8);
+    for (let i = 0; i < res.length; i++) {
+        const offset = i * 8;
+        res[i] = parseInt(src.slice(offset, offset + 8), 2);
+    }
+    return res;
 }

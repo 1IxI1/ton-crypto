@@ -6,9 +6,31 @@
  * LICENSE file in the root directory of this source tree.
  */
 
-import { bitsToBytes, bytesToBits } from "./binary";
+import { bitsToBytes, bytesToBits, lpad } from "./binary";
 
 describe('binary', () => {
+    it('should leave the string unchanged when the padding is empty', () => {
+        expect(lpad('1', '', 8)).toBe('1');
+    });
+    it('should prepend whole padding strings until the minimum length is reached', () => {
+        expect(lpad('1', '0', 8)).toBe('00000001');
+        expect(lpad('1', 'ab', 4)).toBe('abab1');
+        expect(lpad('10', '0', 1)).toBe('10');
+    });
+    it('should handle empty input in both directions', () => {
+        expect(bytesToBits(Buffer.alloc(0))).toBe('');
+        expect(bitsToBytes('')).toEqual(Buffer.alloc(0));
+    });
+    it('should encode bytes without Buffer.at', () => {
+        const bytes = Buffer.from([1, 128]);
+        Object.defineProperty(bytes, 'at', { value: undefined });
+        expect(bytesToBits(bytes)).toBe('0000000110000000');
+    });
+    it('should reject incomplete bytes and non-binary characters', () => {
+        for (const bits of ['101', '1010x111', 'x0101111', '0000000011111112']) {
+            expect(() => bitsToBytes(bits)).toThrow();
+        }
+    });
     it('should encode to bits', () => {
         expect(bytesToBits(Buffer.from([0]))).toEqual('00000000');
         expect(bytesToBits(Buffer.from([1]))).toEqual('00000001');
