@@ -6,7 +6,7 @@
  * LICENSE file in the root directory of this source tree.
  */
 
-import { newSecureWords } from "..";
+import { newSecureWords } from "./newSecureWords";
 
 export async function newSecurePassphrase(size: number = 6) {
     return (await newSecureWords(size)).join('-');
