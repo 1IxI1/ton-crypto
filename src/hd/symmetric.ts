@@ -7,7 +7,7 @@
  */
 
 import { hmac_sha512 } from "../primitives/hmac_sha512";
-import { HDKeysState } from "./state";
+import type { HDKeysState } from "./state";
 
 const SYMMETRIC_SEED = 'Symmetric key seed';
 

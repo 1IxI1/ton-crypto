@@ -7,7 +7,7 @@
  */
 
 import { hmac_sha512 } from "../primitives/hmac_sha512";
-import { HDKeysState } from "./state";
+import type { HDKeysState } from "./state";
 
 const ED25519_CURVE = 'ed25519 seed';
 const HARDENED_OFFSET = 0x80000000;

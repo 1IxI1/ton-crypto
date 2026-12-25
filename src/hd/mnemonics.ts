@@ -8,7 +8,7 @@
 
 import { mnemonicFromRandomSeed } from "../mnemonic/mnemonic";
 import { hmac_sha512 } from "../primitives/hmac_sha512";
-import { HDKeysState } from "./state";
+import type { HDKeysState } from "./state";
 
 const HARDENED_OFFSET = 0x80000000;
 const MNEMONICS_SEED = 'TON Mnemonics HD seed';

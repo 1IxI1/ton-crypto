@@ -17,7 +17,7 @@ export { getSecureRandomBytes, getSecureRandomWords, getSecureRandomNumber } fro
 export { newSecureWords } from './passwords/newSecureWords';
 export { newSecurePassphrase } from './passwords/newSecurePassphrase';
 
-export { KeyPair } from './primitives/nacl';
+export type { KeyPair } from './primitives/nacl';
 
 export { mnemonicNew, mnemonicValidate, mnemonicToPrivateKey, mnemonicToWalletKey, mnemonicToSeed, mnemonicToHDSeed } from './mnemonic/mnemonic';
 export {
@@ -30,7 +30,7 @@ export { wordlist as mnemonicWordList } from './mnemonic/wordlist';
 export { sealBox, openBox } from './primitives/nacl';
 export { keyPairFromSeed, keyPairFromSecretKey, sign, signVerify } from './primitives/nacl';
 
-export { HDKeysState } from './hd/state';
+export type { HDKeysState } from './hd/state';
 export { getED25519MasterKeyFromSeed, deriveED25519HardenedKey, deriveEd25519Path } from './hd/ed25519';
 export { getSymmetricMasterKeyFromSeed, deriveSymmetricHardenedKey, deriveSymmetricPath } from './hd/symmetric';
 export { deriveMnemonicsPath, deriveMnemonicHardenedKey, getMnemonicsMasterKeyFromSeed } from './hd/mnemonics';

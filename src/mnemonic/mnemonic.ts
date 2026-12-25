@@ -9,7 +9,7 @@
 import nacl from 'tweetnacl';
 import { getSecureRandomNumber } from '../primitives/getSecureRandom';
 import { hmac_sha512 } from '../primitives/hmac_sha512';
-import { KeyPair } from '../primitives/nacl';
+import type { KeyPair } from '../primitives/nacl';
 import { pbkdf2_sha512 } from '../primitives/pbkdf2_sha512';
 import { bitsToBytes, bytesToBits, lpad } from '../utils/binary';
 import { wordlist } from './wordlist';
