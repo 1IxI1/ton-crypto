@@ -13,19 +13,17 @@
   "scripts": {
     "build": "rm -fr dist && tsc --declaration",
     "test": "jest && node --test test/post-quantum.node.mjs && karma start --single-run",
+    "test:core": "jest && karma start --single-run --core-only",
     "release": "yarn build && yarn test && yarn publish"
   },
   "devDependencies": {
     "@types/jest": "^27.0.1",
     "@types/node": "^16.7.10",
     "buffer": "^6.0.3",
-    "expect": "^27.1.0",
     "jest": "^27.1.0",
-    "jest-mock": "^27.1.0",
     "karma": "^6.3.4",
     "karma-chrome-launcher": "^3.1.0",
     "karma-jasmine": "^4.0.1",
-    "karma-typescript": "^5.5.2",
     "karma-webpack": "^5.0.0",
     "ts-jest": "^27.0.5",
     "ts-loader": "^9.2.5",
