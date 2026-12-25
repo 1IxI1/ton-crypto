@@ -232,7 +232,14 @@ export async function mnemonicNew(wordsCount: number = 24, password?: string | n
  * @param wordsCount number of words
  */
 export function bytesToMnemonicIndexes(src: Buffer, wordsCount: number) {
-    let bits = bytesToBits(src);
+    if (!Number.isInteger(wordsCount) || wordsCount < 0) {
+        throw new RangeError('Expected a non-negative integer word count');
+    }
+    const bytesLength = Math.ceil(wordsCount * 11 / 8);
+    if (src.length < bytesLength) {
+        throw new RangeError('Not enough bytes for the requested word count');
+    }
+    const bits = bytesToBits(src.subarray(0, bytesLength));
     let indexes: number[] = [];
     for (let i = 0; i < wordsCount; i++) {
         let sl = bits.slice(i * 11, i * 11 + 11);
@@ -261,7 +268,7 @@ export function mnemonicIndexesToBytes(src: number[]) {
         if (!Number.isSafeInteger(s)) {
             throw Error('Invalid input');
         }
-        if (s < 0 || s >= 2028) {
+        if (s < 0 || s >= 2 ** 11) {
             throw Error('Invalid input');
         }
         res += lpad(s.toString(2), '0', 11);
