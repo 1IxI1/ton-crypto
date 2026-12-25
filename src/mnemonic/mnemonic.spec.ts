@@ -7,7 +7,6 @@
  */
 
 import * as tonCrypto from "..";
-import { getSecureRandomBytes } from "../primitives/getSecureRandom";
 import { mnemonicFromRandomSeed, mnemonicToPrivateKey, mnemonicToWalletKey, mnemonicValidate } from "./mnemonic";
 
 const { mnemonicNew, tep911 } = tonCrypto;
@@ -74,8 +73,10 @@ const testVectors = [
 ]
 
 describe('mnemonic', () => {
-    it('should generate mnemonics', async () => {
-        expect((await mnemonicNew()).length).toBe(24);
+    it('should generate a valid 24-word mnemonic', async () => {
+        const words = await mnemonicNew();
+        expect(words.length).toBe(24);
+        expect(await mnemonicValidate(words)).toBe(true);
     });
     it('should validate mnemonics', async () => {
         expect(await mnemonicValidate(['a'])).toBe(false);
@@ -88,23 +89,32 @@ describe('mnemonic', () => {
 
     for (let i = 0; i < testVectors.length; i++) {
         it('should match vector #' + i, async () => {
-            let key = await mnemonicToPrivateKey(testVectors[i].mnemonics);
-            let wk = await mnemonicToWalletKey(testVectors[i].mnemonics);
-            expect(key.secretKey.toString('hex')).toEqual(testVectors[i].key);
-            expect(wk.secretKey.toString('hex')).toEqual(testVectors[i].key);
+            const key = await mnemonicToPrivateKey(testVectors[i].mnemonics);
+            const wk = await mnemonicToWalletKey(testVectors[i].mnemonics);
+            for (const pair of [key, wk]) {
+                expect(Buffer.isBuffer(pair.publicKey)).toBe(true);
+                expect(Buffer.isBuffer(pair.secretKey)).toBe(true);
+                expect(pair.publicKey.length).toBe(32);
+                expect(pair.secretKey.length).toBe(64);
+                expect(pair.secretKey.toString('hex')).toEqual(testVectors[i].key);
+            }
+            expect(wk.publicKey.toString('hex')).toEqual(key.publicKey.toString('hex'));
         });
     }
-    it('should generate same keys for mnemonicToPrivateKey and mnemonicToWalletKey', async () => {
-        for (let i = 0; i < 10; i++) {
-            let k = await mnemonicNew();
-            let key = await mnemonicToPrivateKey(k);
-            let wk = await mnemonicToWalletKey(k);
-            expect(key.secretKey.toString('hex')).toEqual(wk.secretKey.toString('hex'));
-            expect(key.publicKey.toString('hex')).toEqual(wk.publicKey.toString('hex'));
-        }
+    it('should derive matching keys with a mnemonic password', async () => {
+        const words = testVectors[0].mnemonics;
+        const password = 'Test Password';
+        const key = await mnemonicToPrivateKey(words, password);
+        const wk = await mnemonicToWalletKey(words, password);
+        expect(wk.secretKey.toString('hex')).toEqual(key.secretKey.toString('hex'));
+        expect(wk.publicKey.toString('hex')).toEqual(key.publicKey.toString('hex'));
     });
-    it('should generate mnemonics from random seed', async () => {
-        await mnemonicFromRandomSeed(await getSecureRandomBytes(32));
+    it('should generate the same valid mnemonic from the same seed', async () => {
+        const seed = Buffer.alloc(32, 0x42);
+        const words = await mnemonicFromRandomSeed(Buffer.from(seed));
+        expect(words.length).toBe(24);
+        expect(await mnemonicValidate(words)).toBe(true);
+        expect(await mnemonicFromRandomSeed(seed)).toEqual(words);
     });
 
     it('keeps the original reserve seed exports as aliases of the TEP-911 functions', () => {

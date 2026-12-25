@@ -108,13 +108,7 @@ export async function mnemonicToPrivateKey(mnemonicArray: string[], password?: s
  * @returns Key Pair
  */
 export async function mnemonicToWalletKey(mnemonicArray: string[], password?: string | null | undefined): Promise<KeyPair> {
-    let seedPk = await mnemonicToPrivateKey(mnemonicArray, password);
-    let seedSecret = seedPk.secretKey.slice(0, 32);
-    const keyPair = nacl.sign.keyPair.fromSeed(seedSecret);
-    return {
-        publicKey: Buffer.from(keyPair.publicKey),
-        secretKey: Buffer.from(keyPair.secretKey)
-    };
+    return mnemonicToPrivateKey(mnemonicArray, password);
 }
 
 /**
