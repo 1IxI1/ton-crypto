@@ -7,6 +7,6 @@ export interface ReserveSignatureScheme {
 }
 
 /** ML-DSA-44: 32-byte seed, 1,312-byte public key. */
-export const mlDsa44: ReserveSignatureScheme;
+export const mlDsa44: Readonly<ReserveSignatureScheme>;
 /** SLH-DSA-SHA2-192s: 72-byte seed (SK.seed || SK.prf || PK.seed), 48-byte public key. */
-export const slhDsaSha2_192s: ReserveSignatureScheme;
+export const slhDsaSha2_192s: Readonly<ReserveSignatureScheme>;
