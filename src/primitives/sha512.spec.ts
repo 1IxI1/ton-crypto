@@ -7,7 +7,8 @@
  */
 
 
-import { sha512, sha512_fallback, sha512_sync } from "./sha512";
+import { sha512 } from "..";
+import { sha512_fallback, sha512_sync } from "./sha512";
 
 // Test Vectors
 // https://www.di-mgt.com.au/sha_testvectors.html
@@ -19,13 +20,16 @@ const VECTORS = [
 ];
 
 describe('sha512', () => {
-    it('should process test vectors', async () => {
-        for (let vec of VECTORS) {
-            let expected = Buffer.from(vec.output, 'hex');
-            let res = await sha512(vec.value);
-            expect(res).toEqual(expected);
-            res = await sha512(Buffer.from(vec.value, 'utf-8'));
-            expect(res).toEqual(expected);
+    it('should return a Promise<Buffer> for each test vector', async () => {
+        for (const vec of VECTORS) {
+            const expected = Buffer.from(vec.output, 'hex');
+            for (const input of [vec.value, Buffer.from(vec.value, 'utf-8')]) {
+                const pending = sha512(input);
+                expect(typeof pending.then).toBe('function');
+                const res = await pending;
+                expect(Buffer.isBuffer(res)).toBe(true);
+                expect(res).toEqual(expected);
+            }
         }
     });
 

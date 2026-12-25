@@ -48,6 +48,16 @@ describe('hmac_sha512', () => {
         }
     });
 
+    it('should match the RFC vector for mixed strings and buffer slices', async () => {
+        const { key, data, output } = VECTORS[0];
+        const keyBytes = Buffer.from(`_${key}_`).subarray(1, -1);
+        const dataBytes = Buffer.from(`_${data}_`).subarray(1, -1);
+        for (const hmac of [hmac_sha512, hmac_sha512_fallback]) {
+            expect(await hmac(key.toString('utf8'), dataBytes)).toEqual(output);
+            expect(await hmac(keyBytes, data.toString('utf8'))).toEqual(output);
+        }
+    });
+
     it('should match native HMAC for UTF-8 strings and buffer slices', async () => {
         const key = 'clé';
         const data = 'Привет, TON!';

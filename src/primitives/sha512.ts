@@ -27,6 +27,6 @@ export async function sha512_fallback(source: Buffer | string): Promise<Buffer> 
     return sha512_sync(source);
 }
 
-export async function sha512(source: Buffer | string): Promise<Buffer> {
+export function sha512(source: Buffer | string): Promise<Buffer> {
     return internal(source);
 }

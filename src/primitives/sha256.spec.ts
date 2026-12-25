@@ -7,7 +7,8 @@
  */
 
 
-import { sha256, sha256_fallback, sha256_sync } from "./sha256";
+import { sha256 } from "..";
+import { sha256_fallback, sha256_sync } from "./sha256";
 import { getSecureRandomBytes } from "./getSecureRandom";
 
 // Test Vectors
@@ -20,13 +21,16 @@ const VECTORS = [
 ]
 
 describe('sha256', () => {
-    it('should process test vectors', async () => {
-        for (let vec of VECTORS) {
-            let expected = Buffer.from(vec.output, 'hex');
-            let res = await sha256(vec.value);
-            expect(res).toEqual(expected);
-            res = await sha256(Buffer.from(vec.value, 'utf-8'));
-            expect(res).toEqual(expected);
+    it('should return a Promise<Buffer> for each test vector', async () => {
+        for (const vec of VECTORS) {
+            const expected = Buffer.from(vec.output, 'hex');
+            for (const input of [vec.value, Buffer.from(vec.value, 'utf-8')]) {
+                const pending = sha256(input);
+                expect(typeof pending.then).toBe('function');
+                const res = await pending;
+                expect(Buffer.isBuffer(res)).toBe(true);
+                expect(res).toEqual(expected);
+            }
         }
     });
 

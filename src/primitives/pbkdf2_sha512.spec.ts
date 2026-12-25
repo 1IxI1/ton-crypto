@@ -50,4 +50,16 @@ describe('pbkdf2_sha512', () => {
             expect(res).toEqual(vec.output);
         }
     });
+
+    it('should derive a 32-byte key for string and buffer inputs', async () => {
+        const vec = VECTORS[0];
+        const expected = vec.output.subarray(0, 32);
+        for (const password of [vec.password, Buffer.from(vec.password)]) {
+            for (const salt of [vec.salt, Buffer.from(vec.salt)]) {
+                const result = await pbkdf2_sha512(password, salt, vec.iterations, 32);
+                expect(Buffer.isBuffer(result)).toBe(true);
+                expect(result).toEqual(expected);
+            }
+        }
+    });
 });
