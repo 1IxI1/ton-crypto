@@ -25,6 +25,12 @@ function normalizeMnemonic(src: string[]) {
     return src.map((v) => v.toLowerCase().trim());
 }
 
+function validateWordCount(wordsCount: number) {
+    if (!Number.isSafeInteger(wordsCount) || wordsCount < 1 || wordsCount > 0xffffffff) {
+        throw new RangeError('Expected wordsCount to be an integer from 1 to 4294967295');
+    }
+}
+
 async function isBasicSeed(entropy: Buffer | string) {
     // https://github.com/ton-blockchain/ton/blob/24dc184a2ea67f9c47042b4104bbb4d82289fac1/tonlib/tonlib/keys/Mnemonic.cpp#L68
     // bool Mnemonic::is_basic_seed() {
@@ -197,6 +203,7 @@ export async function mnemonicValidate(mnemonicArray: string[], password?: strin
  * @returns 
  */
 export async function mnemonicNew(wordsCount: number = 24, password?: string | null | undefined) {
+    validateWordCount(wordsCount);
 
     // https://github.com/ton-blockchain/ton/blob/24dc184a2ea67f9c47042b4104bbb4d82289fac1/tonlib/tonlib/keys/Mnemonic.cpp#L159
 
@@ -279,6 +286,7 @@ export function mnemonicIndexesToBytes(src: number[]) {
  * @param password 
  */
 export async function mnemonicFromRandomSeed(seed: Buffer, wordsCount: number = 24, password?: string | null | undefined) {
+    validateWordCount(wordsCount);
     const bytesLength = Math.ceil(wordsCount * 11 / 8);
     let currentSeed = seed;
     while (true) {
