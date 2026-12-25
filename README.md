@@ -213,6 +213,21 @@ const derivedKey: Buffer = await deriveSymmetricPath(seed, ['ton-seed', 'some-ke
 
 ```
 
+## TypeScript compatibility
+
+The public declarations use `Buffer` from `@types/node`. Applications can select a
+version of these types that matches their compiler. If you use an older compiler
+and see syntax errors in `@types/node`, pin a compatible version in your project
+and keep the lockfile. For example, this repository uses TypeScript 4.4.2 with
+`@types/node` 16.7.10:
+
+```bash
+yarn add --dev --exact @types/node@16.7.10
+```
+
+Newer compilers can use newer Node.js types. The declarations do not provide a
+runtime `Buffer` polyfill.
+
 # License
 
 MIT
