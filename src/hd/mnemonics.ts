@@ -24,8 +24,8 @@ export async function getMnemonicsMasterKeyFromSeed(seed: Buffer): Promise<HDKey
 };
 
 export async function deriveMnemonicHardenedKey(parent: HDKeysState, index: number): Promise<HDKeysState> {
-    if (index >= HARDENED_OFFSET) {
-        throw Error('Key index must be less than offset');
+    if (!Number.isInteger(index) || index < 0 || index >= HARDENED_OFFSET) {
+        throw new RangeError(`Key index must be an integer in [0, ${HARDENED_OFFSET})`);
     }
 
     // Key Derive Path: 0x00 + parent.key + index;
